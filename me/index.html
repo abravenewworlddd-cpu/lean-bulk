@@ -137,12 +137,16 @@ const E=(id,n,sets,kind,o={})=>({id,n,sets,kind,...o});
 const ROUTINES={
  ua:{name:'상체 A',g:[[E('bench','벤치프레스',4,'main')],[E('csrow','가슴 받침 로우',4,'main')],[E('incdb','인클라인 덤벨프레스',3,'acc'),E('latpull','랫풀다운',3,'acc')],[E('lateral','사이드 레터럴 레이즈',4,'acc',{reps:'12-20'}),E('facepull','페이스풀',3,'acc',{reps:'15'})]]},
  la:{name:'하체 A',g:[[E('legpress','레그프레스',4,'lmain')],[E('bulgarian','불가리안 스플릿 스쿼트',3,'acc')],[E('lyingcurl','라잉 레그컬',3,'acc'),E('abduct','힙 어브덕션',3,'acc',{reps:'15'})],[E('calf','시티드 카프레이즈',3,'acc',{reps:'12-15'}),E('deadbug','데드버그',3,'acc',{reps:'10',bw:1})]]},
- ub:{name:'상체 B',g:[[E('pullup','어시스트 풀업',4,'acc',{reps:'6-10',assist:1})],[E('chestpress','머신 체스트프레스',3,'acc')],[E('cablerow','시티드 케이블로우',3,'acc'),E('revpec','리버스 펙덱',3,'acc',{reps:'15'})],[E('lateral','사이드 레터럴 레이즈',4,'acc',{reps:'12-20'})],[E('curl','덤벨컬',3,'acc'),E('pushdown','푸시다운',3,'acc')]]},
- lb:{name:'하체 B',g:[[E('thrust','힙 쓰러스트',4,'lmain')],[E('hack','핵 스쿼트 / 고블릿 스쿼트',3,'acc')],[E('legext','레그익스텐션',3,'acc'),E('seatcurl','시티드 레그컬',3,'acc')],[E('calf','시티드 카프레이즈',3,'acc',{reps:'12-15'}),E('pallof','팔로프 프레스',3,'acc',{reps:'10'})]]}
+ ub:{name:'상체 B',g:[[E('pullup','어시스트 풀업',4,'acc',{reps:'6-10',assist:1})],[E('chestpress','머신 체스트프레스',3,'acc')],[E('cablerow','시티드 케이블로우',3,'acc'),E('revpec','리버스 펙덱',3,'acc',{reps:'15'})],[E('lateral','사이드 레터럴 레이즈',4,'acc',{reps:'12-20'})],[E('curl','덤벨컬',3,'acc'),E('pushdown','푸시다운',3,'acc')],[E('pecdeck','펙덱 플라이',3,'acc',{reps:'12-15'}),E('hammer','해머컬',3,'acc')],[E('ohext','케이블 오버헤드 트라이셉스',3,'acc',{reps:'12-15'}),E('shrug','덤벨 슈러그',3,'acc',{reps:'12-15'})]]},
+ lb:{name:'하체 B',g:[[E('thrust','힙 쓰러스트',4,'lmain')],[E('hack','핵 스쿼트 / 고블릿 스쿼트',3,'acc')],[E('legext','레그익스텐션',3,'acc'),E('seatcurl','시티드 레그컬',3,'acc')],[E('calf','시티드 카프레이즈',3,'acc',{reps:'12-15'}),E('pallof','팔로프 프레스',3,'acc',{reps:'10'})],[E('legpress2','레그프레스 (가볍게 많이)',3,'acc',{reps:'12-15'})],[E('adduct','힙 어덕션',3,'acc',{reps:'15'}),E('abduct','힙 어브덕션',3,'acc',{reps:'15'})],[E('plank','플랭크 (초)',3,'acc',{reps:'40',bw:1}),E('sideplank','사이드 플랭크 (초)',3,'acc',{reps:'30',bw:1})]]},
+ lt:{name:'가벼운 날 (러닝머신·스트레칭)',g:[[E('tread','러닝머신 인클라인 걷기 (분)',1,'acc',{reps:'30',bw:1,fix:1})],[E('hipstr','고관절·햄스트링 스트레칭 (초)',2,'acc',{reps:'30',bw:1,fix:1})],[E('thor','흉추 가동성 + 가슴 스트레칭 (초)',2,'acc',{reps:'30',bw:1,fix:1})],[E('catcow','캣카우 / 버드독',2,'acc',{reps:'10',bw:1,fix:1})]]}
 };
 const WARM=['버드독 2세트','사이드 플랭크 2세트','컬업 2세트','문틀 가슴 스트레칭 30초×2','밴드 외회전 15회×2','월 슬라이드 10회×2'];
 const BENCH=[[50,10],[50,12],[52.5,10],[55,10],[57.5,8],[60,7],[60,8],[62.5,6],[65,5],[65,6],[67.5,5],[50,8]];
-const DEF={1:'ua',2:'la',4:'ub',0:'lb'};
+const DEF={1:'ua',2:'la',4:'lt',6:'ub',0:'lb'};
+const WKEND_END='2027-03-04';
+const lim=s=>['ub','lb'].includes(typeOf(s))?90:60;
+const need=w=>Math.max(1,weekDates(w).filter(s=>typeOf(s)!=='rest').length);
 const weekNo=s=>Math.min(12,Math.max(1,Math.floor(diff(s,START)/7)+1));
 function phase(w){
  if(w<=4)return{n:'적응·볼륨',c:'green',main:'10-12',lmain:'10-12',acc:'12-15',rir:'3회 남기기'};
@@ -180,7 +184,7 @@ function meals(s){
  return[
   {k:'b',t:'07:20',n:[0,2,4,6].includes(d)&&d!==0?'계란국밥':'간장계란밥',q:'밥 200g · 계란 3개 · 김',kc:560,p:25},
   {k:'l',t:'12:30',n:lunch,q:'밥 250g · 닭가슴살 150g · 야채 150g',kc:695,p:45},
-  {k:'d',t:'18:30',n:din,q,kc:815,p:50},
+  {k:'d',t:(d===0||d===6)?'19:50':'18:30',n:din,q,kc:815,p:50},
   {k:'s',t:'20:45',n:'바나나',q:'2개',kc:180,p:2},
   {k:'n',t:'22:45',n:'오트밀 두유',q:'오트밀 50g · 무가당 두유 300ml · 땅콩버터 1큰술',kc:475,p:21}
  ];
@@ -277,7 +281,7 @@ async function connect(){
 
 /* ---------- 계산 ---------- */
 let ed=null,sel=clamp(today()),tab='today',repWeek=null,shopW=null;
-const typeOf=s=>s<START||s>END?'rest':day(s).type||DEF[dow(s)]||'rest';
+const typeOf=s=>s<START||s>END?'rest':day(s).type||((dow(s)===0||dow(s)===6)&&s>WKEND_END?'rest':DEF[dow(s)])||'rest';
 function dayList(s){const t=typeOf(s),p=day(s).plan;return p&&p.t===t?p.list:routine(t)}
 function groups(s){const t=typeOf(s);if(t==='rest')return[];const g=toGroups(dayList(s));return day(s).short?g.slice(0,3):g}
 const countOf=(e,s)=>Math.max(1,nsets(e,weekNo(s))+(day(s).extra?.[e.id]||0));
@@ -292,8 +296,8 @@ const weekDates=w=>Array.from({length:7},(_,i)=>add(START,(w-1)*7+i));
 const weekWorkouts=w=>weekDates(w).filter(workoutDone).length;
 function streak(){
  let w=weekNo(clamp(today())),n=0;
- if(weekWorkouts(w)>=4)n++;
- for(w--;w>=1&&weekWorkouts(w)>=4;w--)n++;
+ if(weekWorkouts(w)>=need(w))n++;
+ for(w--;w>=1&&weekWorkouts(w)>=need(w);w--)n++;
  return n;
 }
 function history(ex,before){
@@ -322,8 +326,8 @@ function viewToday(){
  let h=header();
  const water01=Math.min(1,water/2500),parts=[cnt/5,water01];if(t!=='rest')parts.push(c.all?c.done/c.all:0);
  const pct=Math.round(parts.reduce((a,b)=>a+b,0)/parts.length*100);
- h+=`<div class="card today"><div class="ring" style="--p:${pct}" role="img" aria-label="오늘 달성률 ${pct}%"><span>${pct}%</span></div><div class="grid3"><div><div class="num">${weekWorkouts(weekNo(sel))}/4</div><div class="mute">이번 주 운동</div></div><div><div class="num">${streak()}주</div><div class="mute">주 4회 연속</div></div><div><div class="num">${Object.keys(S).filter(k=>S[k].ch?.ok).length}회</div><div class="mute">60분 성공</div></div></div></div>`;
- h+=`<h2>운동</h2><div class="card row between"><div class="grow"><b>${t==='rest'?'휴식':ROUTINES[t].name}</b><div class="mute">${t==='rest'?'스트레칭과 수면에 집중하세요':`${[0,6].includes(dow(sel))?'18:00~19:00':'21:30~22:30'} · ${c.done}/${c.all} 세트`}</div></div><button class="on" data-a="tab" data-v="gym">${t==='rest'?'일정 바꾸기':'운동 열기'}</button></div>`;
+ h+=`<div class="card today"><div class="ring" style="--p:${pct}" role="img" aria-label="오늘 달성률 ${pct}%"><span>${pct}%</span></div><div class="grid3"><div><div class="num">${weekWorkouts(weekNo(sel))}/${need(weekNo(sel))}</div><div class="mute">이번 주 운동</div></div><div><div class="num">${streak()}주</div><div class="mute">주간 목표 연속</div></div><div><div class="num">${Object.keys(S).filter(k=>S[k].ch?.ok).length}회</div><div class="mute">시간 챌린지 성공</div></div></div></div>`;
+ h+=`<h2>운동</h2><div class="card row between"><div class="grow"><b>${t==='rest'?'휴식':ROUTINES[t].name}</b><div class="mute">${t==='rest'?'스트레칭과 수면에 집중하세요':`${[0,6].includes(dow(sel))?'18:00~19:30':t==='lt'?'21:30~22:15':'21:30~22:30'} · ${c.done}/${c.all} 세트`}</div></div><button class="on" data-a="tab" data-v="gym">${t==='rest'?'일정 바꾸기':'운동 열기'}</button></div>`;
  h+=`<h2>식사 ${cnt}/5 <span class="mute">체크한 단백질 약 ${prot}g</span></h2><div class="card">${ms.map(q=>`<div class="meal"><button class="chk ${m[q.k]===1?'ok':''}" data-a="meal" data-v="${q.k}" aria-label="${q.n} 먹음">✓</button><div class="grow"><b>${q.n}</b><div class="mute">${q.t} · ${x.hs&&q.k===ms[2].k?'회식: 고기·회부터, 술 1잔에 물 1잔':m[q.k]===2?'외식: 고기·생선 반찬을 넉넉히':q.q}</div></div><button class="small ${m[q.k]===2?'on':''}" data-a="out" data-v="${q.k}">외식</button></div>`).join('')}</div>`;
  h+=`<button style="width:100%;margin-top:10px" class="${x.hs?'on':''}" data-a="hoesik">${x.hs?'오늘 회식 ✓ (누르면 취소)':'오늘 회식'}</button>`;
  if(x.hs)h+=`<div class="card banner"><b>회식하는 날</b><div class="mute">저녁은 회식으로 처리했어요. ${t==='rest'?'오늘은 푹 쉬세요.':'술을 마시면 운동하지 말고 다른 날로 옮기세요.'}</div>${t==='rest'?'':'<button class="small" style="margin-top:8px" data-a="tab" data-v="gym">운동 옮기러 가기</button>'}</div>`;
@@ -357,7 +361,7 @@ function nextTip(e,w,last){
 }
 const STRETCH=[['10:30','목·가슴 3분','턱 당기기 10회 · 문틀에 팔 대고 가슴 펴기 30초×2 · 날개뼈 모으기 10회'],['12:40','점심 걷기 10분','밥 먹고 가볍게 걷기'],['14:30','엉덩이·허리 3분','서서 골반 앞 늘리기 좌우 30초 · 2분 걷기'],['16:30','어깨·등 3분','벽에 등 대고 팔 올렸다 내리기 10회 · 의자에서 등 윗부분 펴기 5회']];
 const WD=[1,2,3,4,5],BY=['SU','MO','TU','WE','TH','FR','SA'];
-function alarms(){const c=get('cfg').al||[];return STRETCH.map(([t,n,d])=>({t,n,d,days:WD,label:'평일'})).concat({t:'21:20',n:'운동 갈 시간',d:'21:30 운동 시작',days:[1,2,4],label:'월·화·목'},{t:'17:40',n:'일요일 운동 갈 시간',d:'18:00 운동 시작 (헬스장 주말 20시 마감)',days:[0],label:'일'}).map((a,i)=>({...a,t:c[i]?.t||a.t,on:c[i]?c[i].on:true}))}
+function alarms(){const c=get('cfg').al||[];return STRETCH.map(([t,n,d])=>({t,n,d,days:WD,label:'평일'})).concat({t:'21:20',n:'운동 갈 시간',d:'21:30 운동 시작',days:[1,2,4],label:'월·화·목'},{t:'17:40',n:'주말 운동 갈 시간',d:'18:00 운동 시작 (90분, 헬스장 주말 20시 마감)',days:[6,0],label:'토·일'}).map((a,i)=>({...a,t:c[i]?.t||a.t,on:c[i]?c[i].on:true}))}
 function viewAlarm(){
  return`<h2 id="alarm">알람 설정</h2><div class="card">${alarms().map((a,i)=>`<div class="meal"><button class="chk ${a.on?'ok':''}" data-a="alon" data-v="${i}" aria-label="${a.n} 알람 켜기">✓</button><div class="grow"><b>${a.n}</b><div class="mute">${a.label}</div></div><input type="time" id="al${i}" value="${a.t}" aria-label="${a.n} 시간" style="width:130px"></div>`).join('')}
  <div class="row" style="margin-top:10px"><button data-a="alsave">시간 저장</button><button class="on grow" data-a="alfile">아이폰 캘린더 파일 받기</button></div><div class="mute" style="margin-top:8px">앱을 닫아도 울리게 하려면 파일을 받아 캘린더에 추가하세요. 시간을 바꾸면 예전 일정을 지우고 다시 받으세요. 앱 화면이 켜져 있을 때는 앱에서도 소리로 알려요.</div></div>`;
@@ -437,7 +441,7 @@ function viewGym(){
  if(t==='rest')return h+editBtn+`<h2>휴식일</h2><div class="card">오늘은 운동이 없어요. 다른 날 운동을 당겨 오려면 그 날짜에서 오늘로 옮기세요.</div>`+mover;
  const c=setCount(sel),ch=x.ch||{};
  h+=`<h2>${ROUTINES[t].name} <span class="mute">${p.rir}</span></h2>`;
- h+=`<div class="card"><div class="row between"><div><div class="num" id="chT">${ch.end?(ch.ok?'성공':'기록됨'):'60:00'}</div><div class="mute">${ch.end?`${Math.round((ch.end-ch.start)/6e4)}분 걸림`:'60분 챌린지 · 세트 80% 이상'}</div></div>${!ch.start?'<button class="on" data-a="chStart">시작</button>':!ch.end?'<div class="row"><button class="ok" data-a="chEnd">운동 끝</button><button data-a="chReset">취소</button></div>':'<button data-a="chReset">다시</button>'}</div><div class="bar"><b style="width:${c.all?c.done/c.all*100:0}%"></b></div><div class="row between"><span class="mute">${c.done}/${c.all} 세트</span><button class="small ${x.short?'on':''}" data-a="short">45분 단축</button></div></div>`;
+ h+=`<div class="card"><div class="row between"><div><div class="num" id="chT">${ch.end?(ch.ok?'성공':'기록됨'):mmss(lim(sel)*60)}</div><div class="mute">${ch.end?`${Math.round((ch.end-ch.start)/6e4)}분 걸림`:lim(sel)+'분 챌린지 · 세트 80% 이상'}</div></div>${!ch.start?'<button class="on" data-a="chStart">시작</button>':!ch.end?'<div class="row"><button class="ok" data-a="chEnd">운동 끝</button><button data-a="chReset">취소</button></div>':'<button data-a="chReset">다시</button>'}</div><div class="bar"><b style="width:${c.all?c.done/c.all*100:0}%"></b></div><div class="row between"><span class="mute">${c.done}/${c.all} 세트</span><button class="small ${x.short?'on':''}" data-a="short">45분 단축</button></div></div>`;
  h+=`<div class="card"><label for="pain">운동 전 허리 통증 (0~10)</label><select id="pain" data-f="pain"><option value="">선택</option>${[...Array(11).keys()].map(i=>`<option ${x.pain===i?'selected':''}>${i}</option>`).join('')}</select></div>`;
  if(x.pain>=4)h+=`<div class="card banner bad"><b>오늘은 중량을 올리지 마세요</b><div class="mute">통증이 있는 동작은 빼세요. 다리 저림, 힘 빠짐, 대소변 이상이 있으면 중단하고 바로 진료를 받으세요.</div></div>`;
  h+=`<details class="card" ${c.done?'':'open'}><summary><b>워밍업 8분</b></summary>${WARM.map((n,i)=>`<div class="meal"><button class="chk ${x.warm?.[i]?'ok':''}" data-a="warm" data-v="${i}" aria-label="${n}">✓</button><span>${n}</span></div>`).join('')}</details>`;
@@ -482,7 +486,7 @@ function viewLog(){
  let tip='체중을 주 3회 이상 재면 밥 양을 안내해요.';
  if(d1!=null)tip=d1>.4?'빠르게 늘고 있어요. 매끼 밥을 조금 줄이세요 (하루 약 -150kcal).':d1<.1&&d2!=null&&d2<.1?'2주째 거의 안 늘었어요. 매끼 밥을 50g 늘리세요.':'지금 양을 유지하세요. 목표는 주 +0.2~0.3kg이에요.';
  let h=`<h1>기록</h1>${viewSpend()}<h2>주간 리포트</h2><div class="row"><button data-a="rep" data-v="-1" aria-label="이전 주">‹</button><b class="grow" style="text-align:center">${w}주차 ${md(days[0])}~${md(days[6])}</b><button data-a="rep" data-v="1" aria-label="다음 주">›</button></div>`;
- h+=`<div class="card"><table><tr><td>운동</td><td>${weekWorkouts(w)}/4회</td></tr><tr><td>식사 체크</td><td>${mealPct}%</td></tr><tr><td>물 2.5L 달성</td><td>${days.filter(s=>(day(s).water||0)>=2500).length}일</td></tr><tr><td>평균 수면</td><td>${sl==null?'-':sl.toFixed(1)+'시간'}</td></tr><tr><td>평균 체중</td><td>${wt==null?'-':wt.toFixed(1)+'kg'}${d1==null?'':` (${d1>=0?'+':''}${d1.toFixed(1)})`}</td></tr><tr><td>최고 허리 통증</td><td>${days.some(s=>day(s).pain!=null&&day(s).pain!=='')?Math.max(...days.map(s=>+day(s).pain||0)):'-'}</td></tr></table><div style="margin-top:8px"><b>${tip}</b></div></div>`;
+ h+=`<div class="card"><table><tr><td>운동</td><td>${weekWorkouts(w)}/${need(w)}회</td></tr><tr><td>식사 체크</td><td>${mealPct}%</td></tr><tr><td>물 2.5L 달성</td><td>${days.filter(s=>(day(s).water||0)>=2500).length}일</td></tr><tr><td>평균 수면</td><td>${sl==null?'-':sl.toFixed(1)+'시간'}</td></tr><tr><td>평균 체중</td><td>${wt==null?'-':wt.toFixed(1)+'kg'}${d1==null?'':` (${d1>=0?'+':''}${d1.toFixed(1)})`}</td></tr><tr><td>최고 허리 통증</td><td>${days.some(s=>day(s).pain!=null&&day(s).pain!=='')?Math.max(...days.map(s=>+day(s).pain||0)):'-'}</td></tr></table><div style="margin-top:8px"><b>${tip}</b></div></div>`;
  h+=`<h2>평균 체중</h2><div class="card">${chart([...Array(12).keys()].map(i=>[`${i+1}주`,weekWeight(i+1)]).filter(p=>p[1]!=null),'kg')}</div>`;
  const best=[];catalog().forEach(e=>{if(e.bw||best.some(b=>b.id===e.id))return;const a=history(e.id,'9999').flatMap(q=>q.sets).filter(z=>z.w!=='');if(!a.length)return;const top=a.reduce((m,z)=>(e.assist?z.w<m.w:z.w>m.w)||(z.w===m.w&&z.r>m.r)?z:m);best.push({id:e.id,n:e.n,t:`${num(top.w)}kg × ${num(top.r)}`})});
  h+=`<h2>벤치프레스 최고 중량</h2><div class="card">${chart(history('bench','9999').map(q=>[md(q.date),Math.max(...q.sets.map(z=>+z.w||0))]),'kg')}</div>`;
@@ -508,7 +512,7 @@ function tick(){
  const r=$('rest');
  if(restEnd){const s=Math.ceil((restEnd-Date.now())/1000);if(s<=0){restEnd=0;r.style.display='none';beep();toast('휴식 끝! 다음 세트')}else{r.style.display='flex';$('restT').textContent=mmss(s)}}else r.style.display='none';
  const c=day(sel).ch,el=$('chT');
- if(el&&c?.start&&!c.end){const s=Math.round(3600-(Date.now()-c.start)/1000);el.textContent=s>=0?mmss(s):'+'+mmss(-s);el.style.color=s<0?'var(--red)':''}
+ if(el&&c?.start&&!c.end){const s=Math.round(lim(sel)*60-(Date.now()-c.start)/1000);el.textContent=s>=0?mmss(s):'+'+mmss(-s);el.style.color=s<0?'var(--red)':''}
 }
 setInterval(tick,500);
 
@@ -546,7 +550,7 @@ document.addEventListener('click',ev=>{
  else if(a==='rest'){if(v==='0')restEnd=0;else restEnd+=v*1000;tick();return}
  else if(a==='chStart')edit(k,o=>{o.ch={start:Date.now()}});
  else if(a==='chReset')edit(k,o=>{delete o.ch});
- else if(a==='chEnd'){const c=setCount(sel);if(edit(k,o=>{o.ch.end=Date.now();o.ch.ok=o.ch.end-o.ch.start<=36e5&&c.done/c.all>=.8}))toast(day(sel).ch.ok?'60분 챌린지 성공!':'기록했어요. 다음엔 성공해 봐요.')}
+ else if(a==='chEnd'){const c=setCount(sel);if(edit(k,o=>{o.ch.end=Date.now();o.ch.ok=o.ch.end-o.ch.start<=lim(sel)*6e4&&c.done/c.all>=.8}))toast(day(sel).ch.ok?lim(sel)+'분 챌린지 성공!':'기록했어요. 다음엔 성공해 봐요.')}
  else if(a==='set'){
   const i=+b.dataset.i,e=groups(sel).flat().find(q=>q.id===v);let now=null;
   edit(k,o=>{keepPlan(o);o.sets=o.sets||{};const s=o.sets[v]=o.sets[v]||[];for(let j=0;j<=i;j++)s[j]=s[j]||{w:'',r:'',d:0};const z=s[i];z.d=z.d?0:1;if(z.d){if(z.w===''&&!e.bw)z.w=num(b.dataset.w);if(z.r==='')z.r=num(b.dataset.r);now=z}});
