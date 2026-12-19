@@ -194,18 +194,25 @@ function cooking(s){
  return[];
 }
 function shopList(w){
- const i=(w-1)%4,first=w===1;
+ const i=(w-1)%4;
  const local=['계란 15구 (동네, 5일마다 한 판)','바나나 1.2kg×2 (이번 주 것)'].concat(DIET[i].extra);
- if(!(w%2)) return ['쿠팡 주문 없는 주 (냉장고·냉동실 것 사용)','두부가 모자라면 동네에서 사기'].concat(local);
- const order=['[쿠팡] 닭가슴살 1kg×2','[쿠팡] 돼지 앞다리 1kg','[쿠팡] 쌀 5kg','[쿠팡] 두부 300g×6','[쿠팡] 멸균우유 1L×6','[쿠팡] 참치 150g×8 (4주에 한 번)','[쿠팡] 냉동 브로콜리 1kg','[쿠팡] 사과 2kg','[쿠팡] 오트밀 2kg (4주에 한 번)','[쿠팡] 땅콩버터 1kg (8주에 한 번)'];
- if(w%4!==1) order.splice(order.indexOf('[쿠팡] 오트밀 2kg (4주에 한 번)'),1);
- if(w%8!==1) order.splice(order.indexOf('[쿠팡] 땅콩버터 1kg (8주에 한 번)'),1);
- if(w%4!==1) order.splice(order.indexOf('[쿠팡] 참치 150g×8 (4주에 한 번)'),1);
- const veg=['[쿠팡] 양파 1.5kg','[쿠팡] 당근 500g','[쿠팡] 냉동 시금치 1kg','[쿠팡] 비비고 묵은지 1.5kg (4주에 한 번)','[쿠팡] 도시락김 16봉'];
- if(w%4!==1) veg.splice(veg.indexOf('[쿠팡] 비비고 묵은지 1.5kg (4주에 한 번)'),1);
- if(first) veg.push('[쿠팡] 카누 미니 150개');
- if(first) veg.push('양념은 집에 있는 것 사용 (떨어진 것만)');
- return order.concat(local,veg);
+ if(w===1)return['[쿠팡] 멸균우유 1L×6','[쿠팡] 오트밀 2kg','[쿠팡] 두부 300g×6','[쿠팡] 참치 150g×8','[쿠팡] 당근 500g','[쿠팡] 도시락김 16봉','[쿠팡] 카누 미니 150개','집에 있어서 안 사도 되는 것: 닭 3kg, 쌀 4kg, 묵은지, 두부 2모, 오리훈제, 양념'].concat(local);
+ if(w===2)return['[쿠팡] 쌀 5kg','[쿠팡] 닭가슴살 1kg×2 (냉동실 자리 확인)','[쿠팡] 돼지 앞다리 1kg','[쿠팡] 두부 300g×6','[쿠팡] 사과 2kg','[쿠팡] 양파 1.5kg'].concat(local);
+ if(w%2)return['쿠팡 주문 없는 주 (냉장고·냉동실 것 사용)','두부가 모자라면 동네에서 사기'].concat(local);
+ const four=w%4===0,order=['[쿠팡] 닭가슴살 1kg×2','[쿠팡] 돼지 앞다리 1kg','[쿠팡] 쌀 5kg','[쿠팡] 두부 300g×6','[쿠팡] 멸균우유 1L×6','[쿠팡] 냉동 브로콜리 1kg','[쿠팡] 사과 2kg','[쿠팡] 양파 1.5kg','[쿠팡] 당근 500g','[쿠팡] 냉동 시금치 1kg','[쿠팡] 도시락김 16봉'];
+ if(four)order.push('[쿠팡] 참치 150g×8 (4주에 한 번)','[쿠팡] 오트밀 2kg (4주에 한 번)','[쿠팡] 비비고 묵은지 1.5kg (4주에 한 번)');
+ if(w%8===0)order.push('[쿠팡] 땅콩버터 1kg (8주에 한 번)');
+ return order.concat(local);
+}
+/* ---------- 재고 ---------- */
+const INV=[['chicken','닭가슴살','g',150,3000],['duck','오리훈제','인분',.5,5],['tofu','두부','모',.43,2],['tuna','참치캔','캔',.3,0],['egg','계란','개',3,0,1],['rice','쌀','g',255,4000],['milk','우유','L',.3,0],['oats','오트밀','g',50,0]];
+function invRows(){
+ const t=today(),sv=get('cfg').inv||{};
+ return INV.map(([k,n,u,p,q0,loc])=>{const r=sv[k]||{q:q0,d:'2026-12-19'},gone=Math.max(0,diffDays(r.d,t)),now=Math.max(0,r.q-p*gone),left=Math.floor(now/p),by=add(t,left-2);return{k,n,u,p,now,left,by,loc}}).sort((a,b)=>a.left-b.left);
+}
+const diffDays=(a,b)=>Math.round((D(b)-D(a))/864e5);
+function viewInv(){
+ return`<h2>남은 재료와 주문일</h2><div class="card">${invRows().map(r=>`<div class="meal"><div class="grow"><b>${r.n}</b> <span class="mute">약 ${Math.round(r.now*10)/10}${r.u}</span><div class="${r.left<=2?'':'mute'}" style="${r.left<=2?'color:var(--yellow);font-weight:700':''}">${r.left<=2?(r.loc?'동네에서 사세요':'지금 주문하세요'):`${r.left}일 남음 · ${md(r.by)}까지 주문`}</div></div><input type="number" inputmode="decimal" id="inv-${r.k}" placeholder="남은 ${r.u}" style="width:96px" aria-label="${r.n} 남은 양"><button class="small" data-a="invsave" data-v="${r.k}">저장</button></div>`).join('')}<div class="mute" style="margin-top:8px">매일 쓰는 양으로 줄어든다고 계산해요. 정확히 확인한 날 남은 양을 입력하면 다시 맞춰요. 로켓배송 1일에 하루 여유를 더했어요.</div></div>`;
 }
 
 /* ---------- 쿠팡 가성비 상품 (2026-12-17 확인) ---------- */
@@ -313,7 +320,7 @@ function viewToday(){
  const water01=Math.min(1,water/2500),parts=[cnt/5,water01];if(t!=='rest')parts.push(c.all?c.done/c.all:0);
  const pct=Math.round(parts.reduce((a,b)=>a+b,0)/parts.length*100);
  h+=`<div class="card today"><div class="ring" style="--p:${pct}" role="img" aria-label="오늘 달성률 ${pct}%"><span>${pct}%</span></div><div class="grid3"><div><div class="num">${weekWorkouts(weekNo(sel))}/4</div><div class="mute">이번 주 운동</div></div><div><div class="num">${streak()}주</div><div class="mute">주 4회 연속</div></div><div><div class="num">${Object.keys(S).filter(k=>S[k].ch?.ok).length}회</div><div class="mute">60분 성공</div></div></div></div>`;
- h+=`<h2>운동</h2><div class="card row between"><div class="grow"><b>${t==='rest'?'휴식':ROUTINES[t].name}</b><div class="mute">${t==='rest'?'스트레칭과 수면에 집중하세요':`21:30~22:30 · ${c.done}/${c.all} 세트`}</div></div><button class="on" data-a="tab" data-v="gym">${t==='rest'?'일정 바꾸기':'운동 열기'}</button></div>`;
+ h+=`<h2>운동</h2><div class="card row between"><div class="grow"><b>${t==='rest'?'휴식':ROUTINES[t].name}</b><div class="mute">${t==='rest'?'스트레칭과 수면에 집중하세요':`${[0,6].includes(dow(sel))?'18:00~19:00':'21:30~22:30'} · ${c.done}/${c.all} 세트`}</div></div><button class="on" data-a="tab" data-v="gym">${t==='rest'?'일정 바꾸기':'운동 열기'}</button></div>`;
  h+=`<h2>식사 ${cnt}/5 <span class="mute">체크한 단백질 약 ${prot}g</span></h2><div class="card">${ms.map(q=>`<div class="meal"><button class="chk ${m[q.k]===1?'ok':''}" data-a="meal" data-v="${q.k}" aria-label="${q.n} 먹음">✓</button><div class="grow"><b>${q.n}</b><div class="mute">${q.t} · ${x.hs&&q.k===ms[2].k?'회식: 고기·회부터, 술 1잔에 물 1잔':m[q.k]===2?'외식: 고기·생선 반찬을 넉넉히':q.q}</div></div><button class="small ${m[q.k]===2?'on':''}" data-a="out" data-v="${q.k}">외식</button></div>`).join('')}</div>`;
  h+=`<button style="width:100%;margin-top:10px" class="${x.hs?'on':''}" data-a="hoesik">${x.hs?'오늘 회식 ✓ (누르면 취소)':'오늘 회식'}</button>`;
  if(x.hs)h+=`<div class="card banner"><b>회식하는 날</b><div class="mute">저녁은 회식으로 처리했어요. ${t==='rest'?'오늘은 푹 쉬세요.':'술을 마시면 운동하지 말고 다른 날로 옮기세요.'}</div>${t==='rest'?'':'<button class="small" style="margin-top:8px" data-a="tab" data-v="gym">운동 옮기러 가기</button>'}</div>`;
@@ -347,7 +354,7 @@ function nextTip(e,w,last){
 }
 const STRETCH=[['10:30','목·가슴 3분','턱 당기기 10회 · 문틀에 팔 대고 가슴 펴기 30초×2 · 날개뼈 모으기 10회'],['12:40','점심 걷기 10분','밥 먹고 가볍게 걷기'],['14:30','엉덩이·허리 3분','서서 골반 앞 늘리기 좌우 30초 · 2분 걷기'],['16:30','어깨·등 3분','벽에 등 대고 팔 올렸다 내리기 10회 · 의자에서 등 윗부분 펴기 5회']];
 const WD=[1,2,3,4,5],BY=['SU','MO','TU','WE','TH','FR','SA'];
-function alarms(){const c=get('cfg').al||[];return STRETCH.map(([t,n,d])=>({t,n,d,days:WD,label:'평일'})).concat({t:'21:20',n:'운동 갈 시간',d:'21:30 운동 시작',days:[0,1,2,4],label:'월·화·목·일'}).map((a,i)=>({...a,t:c[i]?.t||a.t,on:c[i]?c[i].on:true}))}
+function alarms(){const c=get('cfg').al||[];return STRETCH.map(([t,n,d])=>({t,n,d,days:WD,label:'평일'})).concat({t:'21:20',n:'운동 갈 시간',d:'21:30 운동 시작',days:[1,2,4],label:'월·화·목'},{t:'17:40',n:'일요일 운동 갈 시간',d:'18:00 운동 시작 (헬스장 주말 20시 마감)',days:[0],label:'일'}).map((a,i)=>({...a,t:c[i]?.t||a.t,on:c[i]?c[i].on:true}))}
 function viewAlarm(){
  return`<h2 id="alarm">알람 설정</h2><div class="card">${alarms().map((a,i)=>`<div class="meal"><button class="chk ${a.on?'ok':''}" data-a="alon" data-v="${i}" aria-label="${a.n} 알람 켜기">✓</button><div class="grow"><b>${a.n}</b><div class="mute">${a.label}</div></div><input type="time" id="al${i}" value="${a.t}" aria-label="${a.n} 시간" style="width:130px"></div>`).join('')}
  <div class="row" style="margin-top:10px"><button data-a="alsave">시간 저장</button><button class="on grow" data-a="alfile">아이폰 캘린더 파일 받기</button></div><div class="mute" style="margin-top:8px">앱을 닫아도 울리게 하려면 파일을 받아 캘린더에 추가하세요. 시간을 바꾸면 예전 일정을 지우고 다시 받으세요. 앱 화면이 켜져 있을 때는 앱에서도 소리로 알려요.</div></div>`;
@@ -440,7 +447,8 @@ function viewFood(){
  const mon=add(MON,(w-1)*7),m=DIET[(w-1)%4];
  let h=`<h1>식단·장보기</h1><div class="row" style="margin-top:10px"><button data-a="shopw" data-v="-1" aria-label="이전 주">‹</button><b class="grow" style="text-align:center">${w}주차 · 식단 ${(w-1)%4+1}번</b><button data-a="shopw" data-v="1" aria-label="다음 주">›</button></div>`;
  h+=`<div class="card"><table><tr><th>요일</th><th>점심</th><th>저녁</th></tr>${[0,1,2,3,4,5,6].map(i=>{const q=meals(add(mon,i));return`<tr><td>${DN[(i+1)%7]} ${md(add(mon,i))}</td><td>${q[1].n}</td><td>${q[2].n}</td></tr>`}).join('')}</table></div>`;
- h+=`<h2>장보기 ${list.filter(n=>done[n]).length}/${list.length}</h2>${w===1?'<div class="card banner">첫 장보기는 12/18(금)까지 도착해야 해요. 쿠팡 주문은 홀수 주차(2주에 한 번)예요.</div>':''}<div class="card">${list.map((n,i)=>`<div class="meal"><button class="chk ${done[n]?'ok':''}" data-a="shop" data-v="${i}" aria-label="${n}">✓</button><span>${n}</span></div>`).join('')}</div>`;
+ h+=viewInv();
+ h+=`<h2>장보기 ${list.filter(n=>done[n]).length}/${list.length}</h2>${w===1?'<div class="card banner">없는 것(우유·오트밀·계란)부터 12/20까지 주문하면 12/21에 와요. 그 전에는 동네에서 계란과 우유만 사세요.</div>':''}<div class="card">${list.map((n,i)=>`<div class="meal"><button class="chk ${done[n]?'ok':''}" data-a="shop" data-v="${i}" aria-label="${n}">✓</button><span>${n}</span></div>`).join('')}</div>`;
  h+=`<h2>쿠팡 2주 1회 주문</h2><div class="card">${BUY.map(([n,d,p,q,a,b,c])=>`<div class="meal"><div class="grow"><b>${n}</b><div class="mute">${d} · ${p} · 2주에 ${q}</div></div><a href="https://www.coupang.com/vp/products/${a}?itemId=${b}&vendorItemId=${c}" target="_blank" rel="noopener" style="color:var(--yellow);font-weight:700;padding:12px 4px">보기</a></div>`).join('')}<div class="mute" style="margin-top:8px">가격은 12/17 확인 기준이라 바뀔 수 있어요. 냉동실은 고기 4kg까지만. 밥은 냉동하지 말고 2일치씩 지어 냉장하세요. 두부는 2~3개씩, 바나나는 주 2번 나눠 사세요.</div></div>`;
  h+=`<div class="card mute">양념과 큰 포장은 남아 있으면 건너뛰세요. 우유가 트러블을 일으키면 무가당 두유로 바꾸세요.</div>`;
  return h;
@@ -528,6 +536,7 @@ document.addEventListener('click',ev=>{
  else if(a==='alon')saveAlarms(+v);
  else if(a==='alsave'){if(saveAlarms(-1))toast('알람 시간을 저장했어요.')}
  else if(a==='alfile'){saveAlarms(-1);getFile();return}
+ else if(a==='invsave'){const v2=$('inv-'+v).value;if(v2===''||!(+v2>=0))return toast('남은 양을 숫자로 입력하세요.');if(edit('cfg',o=>{o.inv=o.inv||{};o.inv[v]={q:+v2,d:today()}}))toast('저장했어요.')}
  else if(a==='water')edit(k,o=>{o.water=Math.max(0,(o.water||0)+ +v)});
  else if(a==='warm')edit(k,o=>{o.warm=o.warm||{};o.warm[v]=!o.warm[v]});
  else if(a==='short')edit(k,o=>{o.short=!o.short});
