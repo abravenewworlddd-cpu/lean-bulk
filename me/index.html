@@ -195,13 +195,15 @@ function cooking(s){
 }
 function shopList(w){
  const i=(w-1)%4;
- const local=['계란 15구 (동네, 5일마다 한 판)','바나나 1.2kg×2 (이번 주 것)'].concat(DIET[i].extra);
- if(w===1)return['[쿠팡] 멸균우유 1L×6','[쿠팡] 오트밀 2kg','[쿠팡] 두부 300g×6','[쿠팡] 참치 150g×8','[쿠팡] 당근 500g','[쿠팡] 도시락김 16봉','[쿠팡] 카누 미니 150개','집에 있어서 안 사도 되는 것: 닭 3kg, 쌀 4kg, 묵은지, 두부 2모, 오리훈제, 양념'].concat(local);
- if(w===2)return['[쿠팡] 쌀 5kg','[쿠팡] 닭가슴살 1kg×2 (냉동실 자리 확인)','[쿠팡] 돼지 앞다리 1kg','[쿠팡] 두부 300g×6','[쿠팡] 사과 2kg','[쿠팡] 양파 1.5kg'].concat(local);
- if(w%2)return['쿠팡 주문 없는 주 (냉장고·냉동실 것 사용)','두부가 모자라면 동네에서 사기'].concat(local);
- const four=w%4===0,order=['[쿠팡] 닭가슴살 1kg×2','[쿠팡] 돼지 앞다리 1kg','[쿠팡] 쌀 5kg','[쿠팡] 두부 300g×6','[쿠팡] 멸균우유 1L×6','[쿠팡] 냉동 브로콜리 1kg','[쿠팡] 사과 2kg','[쿠팡] 양파 1.5kg','[쿠팡] 당근 500g','[쿠팡] 냉동 시금치 1kg','[쿠팡] 도시락김 16봉'];
+ const eggs='계란 15구 (동네, 5일마다 한 판)',ban='바나나 1.2kg (이번 주 것)';
+ if(w===1)return['계란 15구 ×2판 (동네)','두부 300g ×3~4모 (동네)','우유 1L ×2 (선택, 식빵+땅콩잼으로 대신 가능)','집에 있는 것으로 버텨요: 닭 3kg, 오리훈제, 쌀, 고구마, 묵은지, 식빵, 양념','쿠팡 주문은 1/5 용돈 받은 뒤'].concat(DIET[i].extra.filter(x=>!/대파|파/.test(x)));
+ if(w===2)return['계란 15구 (동네, 5일마다 한 판)','두부가 모자라면 동네에서 사기','밥은 한 끼 200g으로, 모자라면 고구마·식빵','1/5 이후 쿠팡 주문 준비'];
+ const local=[eggs,ban].concat(DIET[i].extra);
+ if(w%2===0)return['쿠팡 주문 없는 주 (냉장고·냉동실 것 사용)','두부가 모자라면 동네에서 사기'].concat(local);
+ const four=w%4===3,order=['[쿠팡] 닭가슴살 1kg×2','[쿠팡] 돼지 앞다리 1kg','[쿠팡] 쌀 5kg','[쿠팡] 두부 300g×6','[쿠팡] 멸균우유 1L×6','[쿠팡] 냉동 브로콜리 1kg','[쿠팡] 사과 2kg','[쿠팡] 양파 1.5kg','[쿠팡] 당근 500g','[쿠팡] 냉동 시금치 1kg','[쿠팡] 도시락김 16봉'];
  if(four)order.push('[쿠팡] 참치 150g×8 (4주에 한 번)','[쿠팡] 오트밀 2kg (4주에 한 번)','[쿠팡] 비비고 묵은지 1.5kg (4주에 한 번)');
- if(w%8===0)order.push('[쿠팡] 땅콩버터 1kg (8주에 한 번)');
+ if(w===3)order.push('[쿠팡] 카누 미니 150개');
+ if(w%8===3&&w>3)order.push('[쿠팡] 땅콩버터 1kg (8주에 한 번)');
  return order.concat(local);
 }
 /* ---------- 재고 ---------- */
@@ -212,7 +214,7 @@ function invRows(){
 }
 const diffDays=(a,b)=>Math.round((D(b)-D(a))/864e5);
 function viewInv(){
- return`<h2>남은 재료와 주문일</h2><div class="card">${invRows().map(r=>`<div class="meal"><div class="grow"><b>${r.n}</b> <span class="mute">약 ${Math.round(r.now*10)/10}${r.u}</span><div class="${r.left<=2?'':'mute'}" style="${r.left<=2?'color:var(--yellow);font-weight:700':''}">${r.left<=2?(r.loc?'동네에서 사세요':'지금 주문하세요'):`${r.left}일 남음 · ${md(r.by)}까지 주문`}</div></div><input type="number" inputmode="decimal" id="inv-${r.k}" placeholder="남은 ${r.u}" style="width:96px" aria-label="${r.n} 남은 양"><button class="small" data-a="invsave" data-v="${r.k}">저장</button></div>`).join('')}<div class="mute" style="margin-top:8px">매일 쓰는 양으로 줄어든다고 계산해요. 정확히 확인한 날 남은 양을 입력하면 다시 맞춰요. 로켓배송 1일에 하루 여유를 더했어요.</div></div>`;
+ return`<h2>남은 재료와 주문일</h2><div class="card">${invRows().map(r=>`<div class="meal"><div class="grow"><b>${r.n}</b> <span class="mute">약 ${Math.round(r.now*10)/10}${r.u}</span><div class="${r.left<=2?'':'mute'}" style="${r.left<=2?'color:var(--yellow);font-weight:700':''}">${r.left<=2?(r.loc?'동네에서 사세요':'떨어졌어요'):`${r.left}일 남음 · ${md(r.by)}까지 주문`}</div></div><input type="number" inputmode="decimal" id="inv-${r.k}" placeholder="남은 ${r.u}" style="width:96px" aria-label="${r.n} 남은 양"><button class="small" data-a="invsave" data-v="${r.k}">저장</button></div>`).join('')}<div class="mute" style="margin-top:8px">매일 쓰는 양으로 줄어든다고 계산해요. 정확히 확인한 날 남은 양을 입력하면 다시 맞춰요. 로켓배송 1일에 하루 여유를 더했어요. 1/5 전에는 계란·두부만 급해요.</div></div>`;
 }
 
 /* ---------- 쿠팡 가성비 상품 (2026-12-17 확인) ---------- */
@@ -448,7 +450,7 @@ function viewFood(){
  let h=`<h1>식단·장보기</h1><div class="row" style="margin-top:10px"><button data-a="shopw" data-v="-1" aria-label="이전 주">‹</button><b class="grow" style="text-align:center">${w}주차 · 식단 ${(w-1)%4+1}번</b><button data-a="shopw" data-v="1" aria-label="다음 주">›</button></div>`;
  h+=`<div class="card"><table><tr><th>요일</th><th>점심</th><th>저녁</th></tr>${[0,1,2,3,4,5,6].map(i=>{const q=meals(add(mon,i));return`<tr><td>${DN[(i+1)%7]} ${md(add(mon,i))}</td><td>${q[1].n}</td><td>${q[2].n}</td></tr>`}).join('')}</table></div>`;
  h+=viewInv();
- h+=`<h2>장보기 ${list.filter(n=>done[n]).length}/${list.length}</h2>${w===1?'<div class="card banner">없는 것(우유·오트밀·계란)부터 12/20까지 주문하면 12/21에 와요. 그 전에는 동네에서 계란과 우유만 사세요.</div>':''}<div class="card">${list.map((n,i)=>`<div class="meal"><button class="chk ${done[n]?'ok':''}" data-a="shop" data-v="${i}" aria-label="${n}">✓</button><span>${n}</span></div>`).join('')}</div>`;
+ h+=`<h2>장보기 ${list.filter(n=>done[n]).length}/${list.length}</h2>${w<=2?'<div class="card banner">1/5 용돈 전까지는 집에 있는 것과 동네 구매만 해요. 쿠팡 주문은 3주차(1/2~1/8)에 시작해요.</div>':''}<div class="card">${list.map((n,i)=>`<div class="meal"><button class="chk ${done[n]?'ok':''}" data-a="shop" data-v="${i}" aria-label="${n}">✓</button><span>${n}</span></div>`).join('')}</div>`;
  h+=`<h2>쿠팡 2주 1회 주문</h2><div class="card">${BUY.map(([n,d,p,q,a,b,c])=>`<div class="meal"><div class="grow"><b>${n}</b><div class="mute">${d} · ${p} · 2주에 ${q}</div></div><a href="https://www.coupang.com/vp/products/${a}?itemId=${b}&vendorItemId=${c}" target="_blank" rel="noopener" style="color:var(--yellow);font-weight:700;padding:12px 4px">보기</a></div>`).join('')}<div class="mute" style="margin-top:8px">가격은 12/17 확인 기준이라 바뀔 수 있어요. 냉동실은 고기 4kg까지만. 밥은 냉동하지 말고 2일치씩 지어 냉장하세요. 두부는 2~3개씩, 바나나는 주 2번 나눠 사세요.</div></div>`;
  h+=`<div class="card mute">양념과 큰 포장은 남아 있으면 건너뛰세요. 우유가 트러블을 일으키면 무가당 두유로 바꾸세요.</div>`;
  return h;
